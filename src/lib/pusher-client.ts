@@ -3,10 +3,17 @@
 import Pusher from "pusher-js";
 
 // Client-side Pusher instance (singleton)
-export const pusherClient = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY || "", {
+const pusherKey = process.env.NEXT_PUBLIC_PUSHER_KEY;
+
+export const pusherClient = new Pusher(pusherKey || "disabled", {
   cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER || "mt1",
   forceTLS: true,
 });
+
+// pusher-js throws on an empty key; without one, stay offline instead of crashing
+if (!pusherKey) {
+  pusherClient.disconnect();
+}
 
 export function getPusherClient(): Pusher {
   return pusherClient;

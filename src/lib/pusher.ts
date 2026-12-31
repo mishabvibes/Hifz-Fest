@@ -1,13 +1,22 @@
 import Pusher from "pusher";
 
 // Server-side Pusher instance
-export const pusherServer = new Pusher({
-  appId: process.env.PUSHER_APP_ID || "",
-  key: process.env.NEXT_PUBLIC_PUSHER_KEY || "",
-  secret: process.env.PUSHER_SECRET || "",
-  cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER || "mt1",
-  useTLS: true,
-});
+const pusherConfigured = Boolean(
+  process.env.PUSHER_APP_ID &&
+    process.env.NEXT_PUBLIC_PUSHER_KEY &&
+    process.env.PUSHER_SECRET,
+);
+
+// Without Pusher credentials, real-time events are skipped instead of failing the action
+export const pusherServer: Pick<Pusher, "trigger"> = pusherConfigured
+  ? new Pusher({
+      appId: process.env.PUSHER_APP_ID!,
+      key: process.env.NEXT_PUBLIC_PUSHER_KEY!,
+      secret: process.env.PUSHER_SECRET!,
+      cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER || "mt1",
+      useTLS: true,
+    })
+  : { trigger: async () => new Response(null) as never };
 
 // Channel names
 export const CHANNELS = {
